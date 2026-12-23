@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="hero" style="text-align: center; padding: 6rem 1rem;">
+    <h1 style="font-size: 3.5rem; margin-bottom: 1.5rem; color: var(--primary);">Find the right doctor, right now.</h1>
+    <p style="font-size: 1.25rem; color: var(--secondary); margin-bottom: 3rem; max-width: 600px; margin-left: auto; margin-right: auto;">
+        Skip the waiting room. Book your next medical appointment instantly with verified top-tier specialists in your city.
+    </p>
+    
+    <form action="{{ url_for('main.search') }}" method="GET" style="max-width: 700px; margin: 0 auto; display: flex; gap: 0.75rem;">
+        <input type="text" name="q" class="form-control" placeholder="Search by hospital, location, or specialization... (e.g., Cardiologist)" style="padding: 1rem 1.5rem;" required>
+        <button type="submit" class="btn" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Search</button>
+    </form>
+</div>
+
+<!-- Stats Section -->
+<div class="grid" style="margin-top: 2rem; margin-bottom: 5rem; text-align: center;">
+    <div class="card floating" style="padding: 2.5rem 1rem; animation-delay: 0s;">
+        <h2 style="font-size: 2.5rem; color: var(--primary); margin-bottom: 0.5rem;">500+</h2>
+        <p style="color: var(--secondary); font-weight: 500;">Verified Specialists</p>
+    </div>
+    <div class="card floating" style="padding: 2.5rem 1rem; animation-delay: 1s;">
+        <h2 style="font-size: 2.5rem; color: var(--primary); margin-bottom: 0.5rem;">50+</h2>
+        <p style="color: var(--secondary); font-weight: 500;">Partner Hospitals</p>
+    </div>
+    <div class="card floating" style="padding: 2.5rem 1rem; animation-delay: 2s;">
+        <h2 style="font-size: 2.5rem; color: var(--primary); margin-bottom: 0.5rem;">24/7</h2>
+        <p style="color: var(--secondary); font-weight: 500;">AI Symptom Checker</p>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div style="margin-bottom: 5rem;">
+    <h2 style="text-align: center; font-size: 2.5rem; margin-bottom: 3rem;">How MedConnect Works</h2>
+    <div class="grid">
+        <div class="card" style="display:flex; flex-direction:column; gap:1rem; align-items:flex-start;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: var(--gradient); color: white; display:flex; align-items:center; justify-content:center; font-size: 1.5rem; font-weight:bold;">1</div>
+            <h3>Discover</h3>
+            <p style="color: var(--secondary);">Easily find the best doctors near you using our advanced unified search network.</p>
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; gap:1rem; align-items:flex-start;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: var(--gradient); color: white; display:flex; align-items:center; justify-content:center; font-size: 1.5rem; font-weight:bold;">2</div>
+            <h3>Book Instantly</h3>
+            <p style="color: var(--secondary);">Select a time slot that works for you. No phone calls, no confusing schedules.</p>
+        </div>
+        <div class="card" style="display:flex; flex-direction:column; gap:1rem; align-items:flex-start;">
+            <div style="width: 50px; height: 50px; border-radius: 12px; background: var(--gradient); color: white; display:flex; align-items:center; justify-content:center; font-size: 1.5rem; font-weight:bold;">3</div>
+            <h3>Get Care</h3>
+            <p style="color: var(--secondary);">Manage your appointments inline, reschedule if needed, and receive instant updates.</p>
+        </div>
+    </div>
+</div>
+
+<div class="card" style="text-align: center; padding: 4rem 2rem; background: var(--gradient); color: white; border: none;">
+    <h2 style="color: white; font-size: 2.5rem; margin-bottom: 1rem;">Unsure who to see?</h2>
+    <p style="font-size: 1.15rem; opacity: 0.9; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right:auto;">
+        Our State-of-the-Art AI Symptom Checker is built directly into this page. It can analyze your symptoms and suggest the exact medical department you need.
+    </p>
+    <button onclick="document.getElementById('chat-toggle').click();" class="btn" style="background: white; color: var(--primary) !important; font-weight: 600;">Open AI Checker</button>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
+    <h2>Doctor Command Center</h2>
+</div>
+
+<div class="card" style="margin-top: 2rem; overflow-x: auto;">
+    <h3>Assigned Patient Queue</h3>
+    <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+        <thead>
+            <tr style="text-align: left; border-bottom: 2px solid #eaeaea;">
+                <th style="padding: 0.75rem;">Date / Time</th>
+                <th style="padding: 0.75rem;">Patient Name</th>
+                <th style="padding: 0.75rem;">Current Status</th>
+                <th style="padding: 0.75rem;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for appt in appointments %}
+            <tr style="border-bottom: 1px solid #eaeaea;">
+                <td style="padding: 0.75rem;">{{ appt.time.replace('T', ' ') }}</td>
+                <td style="padding: 0.75rem;"><strong>{{ appt.patient_name }}</strong></td>
+                <td style="padding: 0.75rem;">
+                    <span style="font-weight: 600; color: 
+                    {% if appt.status == 'CONFIRMED' %}var(--success)
+                    {% elif appt.status == 'CANCELLED' %}var(--danger)
+                    {% else %}var(--primary){% endif %};">
+                    {{ appt.status }}
+                    </span>
+                </td>
+                <td style="padding: 0.75rem;">
+                    {% if appt.status == 'PENDING' %}
+                    <form action="{{ url_for('doctor.update_status', appt_id=appt.id) }}" method="POST" style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <input type="text" name="message" placeholder="Add a note (optional)..." class="form-control form-control-sm" style="font-size: 0.85rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <button type="submit" name="action" value="CONFIRM" class="btn btn-sm" style="flex: 1; background: var(--success); border-color: var(--success);">Confirm</button>
+                            <button type="submit" name="action" value="CANCEL" class="btn btn-sm" style="flex: 1; background: var(--danger); border-color: var(--danger);">Decline</button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
+                        <span style="color: var(--secondary); font-size: 0.85rem;">Action Secured</span>
+                        {% if appt.doctor_message %}
+                        <small style="color: var(--secondary); font-style: italic;">"{{ appt.doctor_message }}"</small>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="4" style="padding: 1rem; text-align: center; color: var(--secondary);">No incoming appointments mapped to you!</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

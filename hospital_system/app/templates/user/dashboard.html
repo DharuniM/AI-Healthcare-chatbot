@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .stat-card {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04) !important;
+    }
+    .stat-icon {
+        font-size: 3.5rem; 
+        position: absolute; 
+        right: -0.5rem; 
+        bottom: -1rem;
+        opacity: 0.15; 
+        z-index: 0;
+        transform: rotate(-10deg);
+        transition: transform 0.4s ease, opacity 0.4s ease;
+    }
+    .stat-card:hover .stat-icon {
+        transform: rotate(0deg) scale(1.1);
+        opacity: 0.25;
+    }
+</style>
+
+<div class="stats-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2.5rem;">
+    <div class="stat-card" style="background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%); color: white; padding: 1.5rem 2rem; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden;">
+        <div style="position: relative; z-index: 1;">
+            <p style="margin: 0 0 0.5rem 0; opacity: 0.9; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600;">Partner Hospitals</p>
+            <h3 style="margin: 0; font-size: 2.5rem; font-weight: 800; line-height: 1;">{{ hospital_count }}</h3>
+        </div>
+        <div class="stat-icon">🏥</div>
+    </div>
+    
+    <div class="stat-card" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; padding: 1.5rem 2rem; border-radius: 1rem; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: space-between; position: relative; overflow: hidden;">
+        <div style="position: relative; z-index: 1;">
+            <p style="margin: 0 0 0.5rem 0; opacity: 0.9; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600;">Registered Patients</p>
+            <h3 style="margin: 0; font-size: 2.5rem; font-weight: 800; line-height: 1;">{{ patient_count }}</h3>
+        </div>
+        <div class="stat-icon">👥</div>
+    </div>
+</div>
+
+<!-- Injection point for React profile mounted above appointments -->
+<div id="react-profile-root"></div>
+
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <h2>My Appointments</h2>
+    <a href="{{ url_for('main.search') }}" class="btn">Book New</a>
+</div>
+
+{% if appointments %}
+<div class="grid" style="margin-top: 2rem;">
+    {% for appt in appointments %}
+    <div class="card">
+        <h4>With {{ appt.doctor.name }}</h4>
+        <p style="margin: 0.5rem 0;"><strong>Doctor:</strong> {{ appt.doctor.name }} ({{ appt.doctor.specialization }})</p>
+        <p style="margin: 0.5rem 0;"><strong>Time:</strong> {{ appt.time.replace('T', ' ') }}</p>
+        <p>
+            <strong>Status:</strong> 
+            <span style="font-weight: 600; color: 
+                {% if appt.status == 'CONFIRMED' %}var(--success)
+                {% elif appt.status == 'CANCELLED' %}var(--danger)
+                {% else %}var(--primary){% endif %};">
+                {{ appt.status }}
+            </span>
+        </p>
+        {% if appt.doctor_message %}
+        <div style="margin-top: 0.75rem; padding: 0.85rem; background: rgba(var(--primary-rgb), 0.05); border-left: 3px solid var(--primary); border-radius: 0.6rem; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1)); pointer-events: none;"></div>
+            <p style="margin: 0; font-size: 0.9rem; color: var(--primary); font-weight: 600; margin-bottom: 0.25rem;">
+                <span style="font-size: 1.1rem; margin-right: 0.25rem;">💬</span> Message from Doctor:
+            </p>
+            <p style="margin: 0; font-size: 0.85rem; color: var(--secondary); font-style: italic; line-height: 1.4;">
+                "{{ appt.doctor_message }}"
+            </p>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p style="color: var(--secondary);">You have no appointments yet.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .booking-card {
+        max-width: 800px;
+        margin: 2rem auto;
+        padding: 2.5rem;
+        background: rgba(255, 255, 255, 0.4);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 1.5rem;
+    }
+    
+    .date-chips {
+        display: flex;
+        gap: 0.75rem;
+        overflow-x: auto;
+        padding: 0.5rem 0;
+        margin-bottom: 2rem;
+        scrollbar-width: none;
+    }
+    .date-chip {
+        flex: 0 0 auto;
+        padding: 1rem 1.25rem;
+        border-radius: 1rem;
+        background: rgba(var(--primary-rgb), 0.05); /* Slightly darker, tinted bg */
+        border: 1px solid rgba(0,0,0,0.1);
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.3s ease;
+        min-width: 90px;
+        color: var(--primary); /* Clearer text */
+    }
+    .date-chip.active {
+        background: var(--gradient);
+        color: white;
+        border: none;
+        box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);
+        transform: translateY(-3px);
+    }
+    .date-chip:hover:not(.active) {
+        background: rgba(var(--primary-rgb), 0.15); /* Darker on hover */
+        border-color: var(--primary);
+    }
+
+    .slot-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 2rem;
+    }
+    .slot-chip {
+        padding: 0.75rem;
+        text-align: center;
+        border-radius: 0.75rem;
+        background: rgba(255,255,255,0.6);
+        border: 1px solid rgba(0,0,0,0.05);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 600; /* Clearer weight */
+        color: var(--secondary);
+    }
+    .slot-chip.active {
+        background: var(--primary);
+        color: white;
+        border-color: var(--primary);
+    }
+    .slot-chip:hover:not(.active) {
+        background: rgba(var(--primary-rgb), 0.1); /* Darker and clearer on hover instead of brighter */
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
+    .booking-summary {
+        padding: 1.5rem;
+        background: rgba(var(--primary-rgb), 0.05);
+        border-radius: 1rem;
+        margin-top: 2rem;
+        border: 1px dashed var(--primary);
+    }
+</style>
+
+<div class="booking-card floating">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2rem;">
+        <div>
+            <h2 style="font-size: 2rem; color: var(--primary);">Book Your Visit</h2>
+            <p style="color: var(--secondary); margin-top: 0.5rem; font-weight: 500;">
+                {{ doctor.name }} • {{ doctor.specialization }}
+            </p>
+        </div>
+        <div style="text-align: right;">
+            <span style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; color: var(--secondary);">Location</span>
+            <p style="font-weight: 600;">{{ doctor.hospital.name }}</p>
+        </div>
+    </div>
+
+    <form id="bookingForm" method="POST">
+        <!-- Date Selection -->
+        <label style="font-weight: 600; margin-bottom: 1rem; display: block;">Step 1: Choose a Date</label>
+        <div class="date-chips" id="dateChips">
+            <!-- Dynamically populated -->
+        </div>
+
+        <!-- Time Selection -->
+        <label style="font-weight: 600; margin-bottom: 1rem; display: block;">Step 2: Select an Available Time</label>
+        <div id="slotLoader" style="display:none;">
+            <div class="m-loader-container"><div class="m-loader-circle"><span class="m-loader-letter">m</span></div></div>
+        </div>
+        <div class="slot-grid" id="slotGrid">
+            <!-- Dynamically populated -->
+        </div>
+
+        <input type="hidden" name="time" id="finalDateTime" required>
+
+        <div class="booking-summary" id="summaryBox">
+            <p style="margin: 0; color: var(--secondary);">Selected Appointment:</p>
+            <h4 id="summaryText" style="margin: 0.5rem 0 0 0; color: var(--primary);">Please select a date and time...</h4>
+        </div>
+
+        <button type="submit" class="btn" style="width: 100%; margin-top: 2rem; padding: 1.25rem;" id="submitBtn" disabled>
+            Confirm Appointment
+        </button>
+    </form>
+</div>
+
+<script>
+    const availabilityStr = "{{ doctor.availability }}"; // e.g. "09:00-17:00"
+    const [startTime, endTime] = availabilityStr.split('-');
+    
+    const dateChips = document.getElementById('dateChips');
+    const slotGrid = document.getElementById('slotGrid');
+    const finalInput = document.getElementById('finalDateTime');
+    const summaryText = document.getElementById('summaryText');
+    const submitBtn = document.getElementById('submitBtn');
+
+    let selectedDate = null;
+    let selectedTime = null;
+
+    // 1. Generate next 7 days
+    const today = new Date();
+    for (let i = 0; i < 7; i++) {
+        const date = new Date(today);
+        date.setDate(today.getDate() + i);
+        
+        const chip = document.createElement('div');
+        chip.className = 'date-chip';
+        const dayLabel = i === 0 ? 'Today' : i === 1 ? 'Tomorrow' : date.toLocaleDateString('en-US', { weekday: 'short' });
+        chip.innerHTML = `
+            <span style="font-size: 0.75rem; display: block; opacity: 0.7;">${dayLabel}</span>
+            <strong style="font-size: 1.1rem;">${date.getDate()}</strong>
+            <span style="font-size: 0.75rem; display: block; opacity: 0.7;">${date.toLocaleDateString('en-US', { month: 'short' })}</span>
+        `;
+        
+        chip.onclick = () => {
+            document.querySelectorAll('.date-chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+            selectedDate = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'),
+                            String(date.getDate()).padStart(2, '0')].join('-');
+            updateSummary();
+            generateSlots();
+        };
+        dateChips.appendChild(chip);
+    }
+
+    function generateSlots() {
+        slotGrid.innerHTML = '';
+        selectedTime = null;
+        updateSummary();
+
+        const [startH, startM] = startTime.split(':').map(Number);
+        const [endH, endM] = endTime.split(':').map(Number);
+        
+        let current = new Date();
+        current.setHours(startH, startM, 0, 0);
+        const end = new Date();
+        end.setHours(endH, endM, 0, 0);
+
+        while (current < end) {
+            const timeLabel = current.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+            const chip = document.createElement('div');
+            chip.className = 'slot-chip';
+            chip.innerText = timeLabel;
+            
+            const timeValue = timeLabel; // 09:00 etc
+            
+            chip.onclick = () => {
+                document.querySelectorAll('.slot-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                selectedTime = timeValue;
+                updateSummary();
+            };
+            
+            if (new Date(`${selectedDate}T${timeValue}`) > new Date()) slotGrid.appendChild(chip);
+            current.setMinutes(current.getMinutes() + 30);
+        }
+    }
+
+    function updateSummary() {
+        if (selectedDate && selectedTime) {
+            const dateObj = new Date(`${selectedDate}T00:00`);
+            const dateStr = dateObj.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            summaryText.innerText = `${dateStr} at ${selectedTime}`;
+            finalInput.value = `${selectedDate}T${selectedTime}`;
+            submitBtn.disabled = false;
+        } else {
+            summaryText.innerText = "Please select a date and time...";
+            submitBtn.disabled = true;
+        }
+    }
+</script>
+{% endblock %}

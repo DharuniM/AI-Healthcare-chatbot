@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>{{ hospital.name }}</h2>
+    <p style="color: var(--secondary);">📍 {{ hospital.location }}</p>
+</div>
+
+<h3 style="margin-top: 2rem;">Available Doctors</h3>
+<div class="grid" style="margin-top: 1rem;">
+    {% for doctor in hospital.doctors %}
+    <div class="card">
+        <h4>{{ doctor.name }}</h4>
+        <p style="color: var(--primary); font-weight: 500;">{{ doctor.specialization }}</p>
+        <p style="color: var(--secondary); font-size: 0.9rem; margin-bottom: 1rem;">Hours: {{ doctor.availability }}</p>
+        <a href="{{ url_for('user.book_appointment', doctor_id=doctor.id) }}" class="btn">Book Appointment</a>
+    </div>
+    {% else %}
+    <p>No doctors listed for this hospital.</p>
+    {% endfor %}
+</div>
+{% endblock %}

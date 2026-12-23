@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
+    <h2>Super Admin Dashboard</h2>
+</div>
+
+<div style="margin-top: 2rem; display: grid; gap: 2rem;">
+    <!-- Create Hospital Node -->
+    <div class="card auth-container" style="margin: 0;">
+        <h3>Register New Hospital</h3>
+        <p style="color: var(--secondary); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            This will create a new Firebase Auth account bound with the HOSPITAL role.
+        </p>
+        <form action="{{ url_for('super_admin.add_hospital') }}" method="POST">
+            <div class="form-group">
+                <label>Hospital Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" name="location" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Hospital Login Email</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Hospital Login Password</label>
+                <input type="password" name="password" class="form-control" required minlength="6">
+            </div>
+            <button type="submit" class="btn" style="width: 100%;">Create Hospital</button>
+        </form>
+    </div>
+
+    <!-- Active Hospitals Tracking -->
+    <div class="card" style="margin: 0; overflow-x: auto;">
+        <h3>Registered Hospitals Network</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+            <thead>
+                <tr style="text-align: left; border-bottom: 2px solid #eaeaea;">
+                    <th style="padding: 0.75rem;">Hospital Name</th>
+                    <th style="padding: 0.75rem;">Contact Email</th>
+                    <th style="padding: 0.75rem;">UID Key</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for h in hospitals %}
+                <tr style="border-bottom: 1px solid #eaeaea;">
+                    <td style="padding: 0.75rem;"><strong>{{ h.name }}</strong></td>
+                    <td style="padding: 0.75rem;">{{ h.email }}</td>
+                    <td style="padding: 0.75rem; color: var(--secondary); font-family: monospace;">{{ h.id }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="3" style="padding: 1rem; text-align: center; color: var(--secondary);">No hospitals registered yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

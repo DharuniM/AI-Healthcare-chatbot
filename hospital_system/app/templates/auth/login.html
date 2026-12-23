@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card auth-container">
+    <h2>Login Account</h2>
+    <form id="login-form" style="margin-top: 1.5rem;">
+        <div class="form-group">
+            <label>Email (Staff)</label>
+            <input type="email" id="email" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" class="form-control" required>
+        </div>
+        <button type="submit" class="btn" style="width: 100%;">Sign In</button>
+    </form>
+    
+    <div style="margin: 1.5rem 0; text-align: center; color: var(--secondary); font-size: 0.9rem;">
+        — Or Patient Sign In —
+    </div>
+    
+    <button id="google-btn" class="btn" style="width: 100%; background: #4285F4;">
+        Sign in with Google
+    </button>
+    
+    <p style="margin-top: 1rem; text-align: center; font-size: 0.9rem;">
+        Only staff members use Email login. Patients must use Google Sign In above.
+    </p>
+</div>
+
+<script type="module" src="{{ url_for('static', filename='js/firebase_auth.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedConnect - Hospital Appointment Booking</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        // Check theme immediately to prevent flashing
+        const savedTheme = localStorage.getItem('theme');
+        if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark-mode');
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">
+            <a href="{{ url_for('main.index') }}" style="color: inherit;">MedConnect</a>
+        </div>
+        <div class="nav-links">
+            <button id="theme-toggle" class="btn btn-sm" style="background: transparent; color: var(--text-color) !important; box-shadow: none; font-size: 1.25rem; padding: 0.25rem 0.5rem; margin-right: 0.5rem;">🌙</button>
+            <a href="{{ url_for('main.index') }}">Home</a>
+            {% if current_user.is_authenticated %}
+                {% if current_user.is_super_admin() %}
+                    <a href="{{ url_for('super_admin.dashboard') }}">Super Admin Panel</a>
+                {% elif current_user.is_hospital() %}
+                    <a href="{{ url_for('hospital.dashboard') }}">Hospital Panel</a>
+                {% elif current_user.is_doctor() %}
+                    <a href="{{ url_for('doctor.dashboard') }}">Doctor Panel</a>
+                {% else %}
+                    <a href="{{ url_for('user.dashboard') }}">My Appointments</a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}" class="btn btn-sm">Logout ({{ current_user.name }})</a>
+            {% else %}
+                <a href="{{ url_for('auth.login') }}">Login</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+        </div>
+        
+        {% block content %}{% endblock %}
+    </div>
+
+    <!-- Global Chatbot Widget -->
+    <button class="chat-toggle" id="chat-toggle">💬</button>
+    <div class="chatbot-widget" id="chatbot-widget">
+        <div class="chat-header">
+            <span>Symptom Checker Bot</span>
+            <button id="close-chat">&times;</button>
+        </div>
+        <div class="chat-body" id="chat-body">
+            <div class="msg bot-msg">Hi! What symptoms are you experiencing today?</div>
+        </div>
+        <form class="chat-input" id="chat-form">
+            <input type="text" id="chat-input" autocomplete="off" placeholder="e.g. fever, chest pain...">
+            <button type="submit">Send</button>
+        </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

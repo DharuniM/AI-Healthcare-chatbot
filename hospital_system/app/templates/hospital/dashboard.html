@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: 2rem;">
+    <h2>Hospital Operations Panel</h2>
+</div>
+
+<div style="margin-top: 2rem; display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+    
+    <!-- Doctor Creation -->
+    <div class="card auth-container" style="margin: 0; min-width: 100%;">
+        <h3>Recruit Doctor</h3>
+        <form action="{{ url_for('hospital.add_doctor') }}" method="POST" style="margin-top: 1rem;">
+            <div class="form-group">
+                <label>Doctor Full Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Login Email</label>
+                <input type="email" name="email" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Initial Password</label>
+                <input type="password" name="password" class="form-control" required minlength="6">
+            </div>
+            <div class="form-group">
+                <label>Specialization</label>
+                <input type="text" name="specialization" class="form-control" placeholder="e.g. Cardiologist" required>
+            </div>
+            <div class="form-group">
+                <label>Daily Availability</label>
+                <input type="text" name="availability" class="form-control" value="09:00-17:00" required>
+            </div>
+            <button type="submit" class="btn" style="width: 100%;">Create Doctor Log-In</button>
+        </form>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 2rem;">
+        <!-- Active Doctors -->
+        <div class="card" style="margin: 0; overflow-x: auto;">
+            <h3>Staff Roster</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                <thead>
+                    <tr style="text-align: left; border-bottom: 2px solid #eaeaea;">
+                        <th style="padding: 0.75rem;">Name</th>
+                        <th style="padding: 0.75rem;">Specialization</th>
+                        <th style="padding: 0.75rem;">Availability</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for doc in doctors %}
+                    <tr style="border-bottom: 1px solid #eaeaea;">
+                        <td style="padding: 0.75rem;"><strong>{{ doc.name }}</strong></td>
+                        <td style="padding: 0.75rem;">{{ doc.specialization }}</td>
+                        <td style="padding: 0.75rem;">{{ doc.availability }}</td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" style="padding: 1rem; text-align: center; color: var(--secondary);">No doctors recruited yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Master Schedule -->
+        <div class="card" style="margin: 0; overflow-x: auto;">
+            <h3>Global Hospital Appointments Tracker</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 1rem;">
+                <thead>
+                    <tr style="text-align: left; border-bottom: 2px solid #eaeaea;">
+                        <th style="padding: 0.75rem;">Time</th>
+                        <th style="padding: 0.75rem;">Doctor</th>
+                        <th style="padding: 0.75rem;">Patient</th>
+                        <th style="padding: 0.75rem;">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for appt in appointments %}
+                    <tr style="border-bottom: 1px solid #eaeaea;">
+                        <td style="padding: 0.75rem;">{{ appt.time }}</td>
+                        <td style="padding: 0.75rem;">{{ appt.doctor_name }}</td>
+                        <td style="padding: 0.75rem;">{{ appt.patient_name }}</td>
+                        <td style="padding: 0.75rem;"><strong>{{ appt.status }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" style="padding: 1rem; text-align: center; color: var(--secondary);">No appointments logged.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
